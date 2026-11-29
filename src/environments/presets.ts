@@ -56,8 +56,8 @@ export interface ParticleRule {
 }
 
 const coastal: EnvParams = {
-  sky: { top: '#e6dfd0', horizon: '#f4efe4' },
-  fog: { color: '#efe9dc', near: 25, far: 95 },
+  sky: { top: '#ebe5d8', horizon: '#f4efe4' },
+  fog: { color: '#f1ece1', near: 30, far: 110 },
   sun: { elevation: 38, azimuth: 35, intensity: 2.2 },
   ambient: 0.9,
   terrain: {
@@ -69,8 +69,8 @@ const coastal: EnvParams = {
     features: [
       { type: 'ramp', from: 8, to: 34, rise: 7.5 },
       { type: 'ramp', from: 34, to: 60, rise: 5 },
-      { type: 'ring', radius: 34, width: 12, height: 16, arc: [55, 165], roughness: 0.55 },
-      { type: 'ring', radius: 70, width: 30, height: 30, arc: [25, 120], roughness: 0.6 },
+      { type: 'ring', radius: 34, width: 10, height: 15, arc: [62, 140], roughness: 0.45 },
+      { type: 'ring', radius: 72, width: 30, height: 26, arc: [30, 110], roughness: 0.5 },
     ],
   },
   water: { level: 0, color: '#d9d2c2', deep: '#a99f8c' },

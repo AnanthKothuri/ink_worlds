@@ -10,6 +10,21 @@ import { LAYER_ARTWORK } from '../core/layers'
  * seen from behind. It writes no depth, so the ink pass draws no outline around
  * its rectangle; things in front of it still hide it.
  */
+/**
+ * Seen from afar, mipmapping averages thin ink lines into pale grey. This pulls
+ * mid-tones back towards ink so the drawing keeps its contrast at any distance.
+ */
+const crispInk = (shader: THREE.WebGLProgramParametersWithUniforms) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <map_fragment>',
+    `#include <map_fragment>
+     float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+     float k = smoothstep(0.25, 0.85, lum);
+     diffuseColor.rgb = mix(diffuseColor.rgb * 0.35, diffuseColor.rgb, k);
+     diffuseColor.a = smoothstep(0.0, 0.55, diffuseColor.a);`,
+  )
+}
+
 export function ArtworkPlane({ art }: { art: ArtworkConfig }) {
   const tex = useLoader(THREE.TextureLoader, art.src)
   const group = useRef<THREE.Group>(null)
@@ -21,6 +36,11 @@ export function ArtworkPlane({ art }: { art: ArtworkConfig }) {
     const aspect = img.width / img.height
     return { width: art.height * aspect, centerY: art.height * (art.groundLine - 0.5) }
   }, [tex, art.height, art.groundLine])
+
+  const depthMat = useMemo(
+    () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide }),
+    [tex],
+  )
 
   const meshRef = useRef<THREE.Mesh>(null)
   const setLayer = (m: THREE.Mesh | null) => {
@@ -47,7 +67,12 @@ export function ArtworkPlane({ art }: { art: ArtworkConfig }) {
     <group ref={group} position={art.position} rotation={[-(art.tilt ?? 0), art.facing, 0]}>
       <mesh ref={setLayer} position={[0, centerY, 0]} renderOrder={10} userData={{ artwork: true }}>
         <planeGeometry args={[width, art.height]} />
-        <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} side={THREE.FrontSide} fog />
+        <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} side={THREE.FrontSide} fog onBeforeCompile={crispInk} />
+      </mesh>
+      {/* the drawing's shadow, from its alpha */}
+      <mesh position={[0, centerY, 0]} castShadow customDepthMaterial={depthMat} ref={(m) => m?.layers.set(LAYER_ARTWORK)}>
+        <planeGeometry args={[width, art.height]} />
+        <meshBasicMaterial colorWrite={false} depthWrite={false} transparent opacity={0} />
       </mesh>
     </group>
   )

@@ -6,7 +6,7 @@ export const pirateShip: WorldConfig = {
   caption: 'A ship at anchor in a quiet bay',
   artwork: {
     src: '/artwork/pirate-ship.png',
-    height: 16,
+    height: 20,
     groundLine: 0.86,
     position: [0, 0, 0],
     facing: 0,

@@ -49,11 +49,11 @@ export function buildTerrain(env: EnvParams, art: ArtworkConfig, seed: number) {
       if (f.type === 'ramp') {
         h += f.rise * smooth(f.from, f.to, lz)
       } else if (f.type === 'ring') {
-        const jag = 1 + f.roughness * (fbm(x * 0.09 + 11, z * 0.09) + 0.35 * n2(x * 0.5, z * 0.5))
+        const jag = 1 + f.roughness * (fbm(x * 0.05 + 11, z * 0.05) + 0.12 * n2(x * 0.3, z * 0.3))
         const rad = f.radius + 4 * n2(angle * 0.05, f.radius)
         const t = smooth(rad - f.width * 0.5, rad + f.width * 0.5, dist)
         // stepped profile reads as layered rock once hatched
-        const stepped = Math.floor(t * 5) / 5 * 0.35 + t * 0.65
+        const stepped = Math.floor(t * 4) / 4 * 0.45 + t * 0.55
         h += f.height * stepped * jag * arcFalloff(angle, f.arc)
       } else if (f.type === 'mound') {
         const d = Math.hypot(lx - f.at[0], lz - f.at[1])

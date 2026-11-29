@@ -19,8 +19,8 @@ export default function App() {
 
   return (
     <>
-      <Canvas
-        camera={{ position: [0, 6, 34], fov: 50, near: 0.1, far: 400 }}
+      <Canvas shadows flat
+        camera={{ position: [0, 5, 38], fov: 50, near: 0.1, far: 400 }}
         onCreated={({ camera }) => camera.layers.enable(LAYER_ARTWORK)}
       >
         <Suspense fallback={null}>
