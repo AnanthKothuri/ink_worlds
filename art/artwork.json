@@ -1,0 +1,11 @@
+{
+  "paperColor": "#efe8da",
+  "inkColor": "#14130f",
+  "maxHeight": 4096,
+  "drawings": {
+    "pirate-ship":  { "erase": [[0.80, 0.875, 0.97, 0.945]], "fill": "silhouette", "closeRadius": 0.012 },
+    "black-dragon": { "erase": [[0.70, 0.81, 0.90, 0.875]], "fill": "silhouette", "closeRadius": 0.008 },
+    "tiger":        { "erase": [[0.80, 0.895, 0.99, 0.965]], "fill": "silhouette", "closeRadius": 0.01 },
+    "flowers":      { "erase": [[0.76, 0.875, 0.93, 0.935]], "fill": "none" }
+  }
+}
