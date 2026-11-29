@@ -9,7 +9,7 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 })
 const page = await browser.newPage()
-await page.setViewport({ width: 1280, height: 720 })
+await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: Number(process.env.DPR ?? 1) })
 page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warn') && !m.text().includes('GL Driver')) console.log('[page]', m.type(), m.text()) })
 page.on('pageerror', (e) => console.log('[pageerror]', e.message))
 await page.goto(url, { waitUntil: 'load', timeout: 60000 })

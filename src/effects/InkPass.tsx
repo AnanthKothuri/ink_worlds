@@ -29,6 +29,7 @@ class InkEffect extends Effect {
         ['hatchScale', new THREE.Uniform(o.hatchScale)],
         ['lineWeight', new THREE.Uniform(o.lineWeight)],
         ['fade', new THREE.Uniform(new THREE.Vector2(...o.fade))],
+        ['pixelRatio', new THREE.Uniform(1)],
       ]),
     })
   }
@@ -71,10 +72,11 @@ export function InkPass(options: InkOptions) {
   }, [size, gl, maskRT])
   useEffect(() => () => maskRT.dispose(), [maskRT])
   const black = useMemo(() => new THREE.MeshBasicMaterial({ color: 0x000000 }), [])
-  const maskMats = useMemo(() => new WeakMap<THREE.Texture, THREE.ShaderMaterial>(), [])
+  const maskMats = useMemo(() => new WeakMap<THREE.Texture, THREE.Material>(), [])
 
   useFrame(({ gl, scene, camera, clock }) => {
     effect.uniforms.get('time')!.value = clock.elapsedTime
+    effect.uniforms.get('pixelRatio')!.value = gl.getPixelRatio()
     const prev = { bg: scene.background, fog: scene.fog, override: scene.overrideMaterial, layers: camera.layers.mask, auto: gl.shadowMap.autoUpdate, target: gl.getRenderTarget() }
     const clear = gl.getClearColor(new THREE.Color()), clearA = gl.getClearAlpha()
     scene.background = null
@@ -95,8 +97,11 @@ export function InkPass(options: InkOptions) {
       const m = obj as THREE.Mesh
       if (m.isMesh && m.userData.artwork) {
         const mat = m.material as THREE.MeshBasicMaterial
-        let mm = maskMats.get(mat.map!)
-        if (!mm) maskMats.set(mat.map!, (mm = maskMaterial(mat.map!)))
+        let mm = m.userData.maskMaterial as THREE.Material | undefined
+        if (!mm) {
+          mm = maskMats.get(mat.map!)
+          if (!mm) maskMats.set(mat.map!, (mm = maskMaterial(mat.map!)))
+        }
         swapped.push([m, m.material])
         m.material = mm
       }

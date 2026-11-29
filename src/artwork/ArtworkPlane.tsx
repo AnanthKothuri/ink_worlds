@@ -4,49 +4,86 @@ import * as THREE from 'three'
 import type { ArtworkConfig } from '../core/types'
 import { LAYER_ARTWORK } from '../core/layers'
 
-/**
- * The drawing, as a flat plane standing in the world. Its ground line sits at
- * `position`, it faces `facing`, and its back face is culled so it can never be
- * seen from behind. It writes no depth, so the ink pass draws no outline around
- * its rectangle; things in front of it still hide it.
- */
-/**
- * Seen from afar, mipmapping averages thin ink lines into pale grey. This pulls
- * mid-tones back towards ink so the drawing keeps its contrast at any distance.
- */
-const crispInk = (shader: THREE.WebGLProgramParametersWithUniforms) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    '#include <map_fragment>',
-    `#include <map_fragment>
-     float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-     float k = smoothstep(0.35, 0.9, lum);
-     diffuseColor.rgb = mix(diffuseColor.rgb * 0.2, diffuseColor.rgb, k * k);
-     diffuseColor.a = smoothstep(0.0, 0.55, diffuseColor.a);`,
-  )
+interface ReliefUniforms {
+  depthMap: { value: THREE.Texture }
+  depthAmount: { value: number }
+  inkBoost: { value: number }
 }
 
+const reliefVertex = (src: string) =>
+  src
+    .replace('#include <common>', `#include <common>
+      uniform sampler2D depthMap; uniform float depthAmount;`)
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      transformed.z += depthAmount * texture2D(depthMap, uv).r;`)
+
+/**
+ * Pushes the drawing's surface towards the viewer by its depth map (a relief,
+ * not a flat card), and, seen from afar, pulls faint averaged line work back
+ * towards ink so the drawing keeps its contrast.
+ */
+function reliefShader(u: ReliefUniforms) {
+  return (shader: THREE.WebGLProgramParametersWithUniforms) => {
+    Object.assign(shader.uniforms, u)
+    shader.vertexShader = reliefVertex(shader.vertexShader)
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform float inkBoost;`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+        float k = smoothstep(0.3, 0.9, lum);
+        diffuseColor.rgb = mix(diffuseColor.rgb * mix(1.0, 0.3, inkBoost), diffuseColor.rgb, k);
+        diffuseColor.a = smoothstep(0.0, 0.55, diffuseColor.a);`)
+  }
+}
+
+/**
+ * The drawing, standing in the world. Its ground line sits at `position` and it
+ * faces `facing`. With `depth` set, its surface is shaped by the depth map the
+ * art script made, so nearer parts (a ship's hull) shift against farther ones
+ * (the sails, the masthead) as you move. Back faces are culled so it can never
+ * be seen from behind, and it writes no depth, so the ink pass draws no outline
+ * round its rectangle.
+ */
 export function ArtworkPlane({ art }: { art: ArtworkConfig }) {
-  const tex = useLoader(THREE.TextureLoader, art.src)
+  const [tex, depthTex] = useLoader(THREE.TextureLoader, [art.src, art.src.replace(/\.png$/, '.depth.png')])
   const group = useRef<THREE.Group>(null)
+  const depth = art.depth ?? 0
 
   const { width, centerY } = useMemo(() => {
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 8
     const img = tex.image as HTMLImageElement
-    const aspect = img.width / img.height
-    return { width: art.height * aspect, centerY: art.height * (art.groundLine - 0.5) }
+    return { width: art.height * (img.width / img.height), centerY: art.height * (art.groundLine - 0.5) }
   }, [tex, art.height, art.groundLine])
 
-  const depthMat = useMemo(
-    () => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide }),
-    [tex],
-  )
-
-  const meshRef = useRef<THREE.Mesh>(null)
-  const setLayer = (m: THREE.Mesh | null) => {
-    meshRef.current = m
-    m?.layers.set(LAYER_ARTWORK)
-  }
+  const { material, mask, depthMat } = useMemo(() => {
+    const u: ReliefUniforms = {
+      depthMap: { value: depthTex },
+      depthAmount: { value: depth },
+      inkBoost: { value: art.inkBoost ?? 0.5 },
+    }
+    const material = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, fog: true })
+    material.onBeforeCompile = reliefShader(u)
+    material.customProgramCacheKey = () => 'ink-relief'
+    // the ink pass's mask of where the drawing is visible
+    const mask = new THREE.ShaderMaterial({
+      uniforms: { map: { value: tex }, ...u },
+      depthWrite: false,
+      transparent: true,
+      vertexShader: `uniform sampler2D depthMap; uniform float depthAmount; varying vec2 vMapUv;
+        void main() { vMapUv = uv; vec3 p = position; p.z += depthAmount * texture2D(depthMap, uv).r;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `uniform sampler2D map; varying vec2 vMapUv;
+        void main() { float a = smoothstep(0.0, 0.55, texture2D(map, vMapUv).a); if (a < 0.02) discard; gl_FragColor = vec4(vec3(a), a); }`,
+    })
+    const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide })
+    depthMat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, u)
+      shader.vertexShader = reliefVertex(shader.vertexShader)
+    }
+    return { material, mask, depthMat }
+  }, [tex, depthTex, depth, art.inkBoost])
 
   useFrame(({ clock }) => {
     const g = group.current
@@ -63,11 +100,17 @@ export function ArtworkPlane({ art }: { art: ArtworkConfig }) {
     }
   })
 
+  const segs = depth ? 160 : 1
   return (
     <group ref={group} position={art.position} rotation={[-(art.tilt ?? 0), art.facing, 0]}>
-      <mesh ref={setLayer} position={[0, centerY, 0]} renderOrder={10} userData={{ artwork: true }}>
-        <planeGeometry args={[width, art.height]} />
-        <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} side={THREE.FrontSide} fog onBeforeCompile={crispInk} />
+      <mesh
+        position={[0, centerY, 0]}
+        renderOrder={10}
+        material={material}
+        userData={{ artwork: true, maskMaterial: mask }}
+        ref={(m) => m?.layers.set(LAYER_ARTWORK)}
+      >
+        <planeGeometry args={[width, art.height, segs, Math.round(segs * 1.5)]} />
       </mesh>
       {/* the drawing's shadow, from its alpha */}
       <mesh position={[0, centerY, 0]} castShadow customDepthMaterial={depthMat} ref={(m) => m?.layers.set(LAYER_ARTWORK)}>

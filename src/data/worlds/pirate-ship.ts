@@ -10,6 +10,7 @@ export const pirateShip: WorldConfig = {
     groundLine: 0.9,
     position: [0, 0, 0],
     facing: 0,
+    depth: 4,
     motion: 'bob',
   },
   environment: {

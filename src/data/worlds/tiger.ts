@@ -10,6 +10,7 @@ export const tiger: WorldConfig = {
     groundLine: 0.96,
     position: [0, 0, 0],
     facing: 0,
+    depth: 2.5,
     motion: 'breathe',
   },
   environment: { preset: 'jungle', seed: 3 },

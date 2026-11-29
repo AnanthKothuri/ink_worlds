@@ -7,6 +7,7 @@ import { WorldPicker } from './ui/WorldPicker'
 import { LAYER_ARTWORK } from './core/layers'
 import { WorldInk } from './effects/InkPass'
 import { Player } from './player/Player'
+import { DebugCamera, debugCameraFromHash } from './ui/DebugCamera'
 
 const fromHash = () => worlds.find((w) => w.id === location.hash.slice(1).split('?')[0])?.id ?? worlds[0].id
 
@@ -25,6 +26,7 @@ export default function App() {
   }, [])
   const config = worlds.find((w) => w.id === id)!
   const orbit = location.hash.includes('orbit') // debug: free camera, no player
+  const fixedCam = debugCameraFromHash()
 
   return (
     <>
@@ -37,7 +39,8 @@ export default function App() {
         <Suspense fallback={null}>
           <World key={config.id} config={config}>
             {ink && <WorldInk />}
-            {!orbit && <Player />}
+            {!orbit && !fixedCam && <Player />}
+            {fixedCam && <DebugCamera {...fixedCam} />}
           </World>
         </Suspense>
         {orbit && <OrbitControls target={[0, 6, 0]} />}

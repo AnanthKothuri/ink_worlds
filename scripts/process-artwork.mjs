@@ -77,7 +77,9 @@ for (const file of files) {
   }
 
   // 5. Optional silhouette fill, computed on a quarter-size mask for speed.
-  let inside = null, S = 4, mw = Math.ceil(W / S), mh = Math.ceil(H / S)
+  const S = 4
+  let inside = null
+  const mw = Math.ceil(W / S), mh = Math.ceil(H / S)
   if (cfg.fill === 'silhouette') {
     const solid = new Uint8Array(mw * mh)
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
@@ -98,7 +100,8 @@ for (const file of files) {
     }
     const filled = new Uint8Array(mw * mh)
     for (let k = 0; k < filled.length; k++) filled[k] = outside[k] ? 0 : 1
-    inside = blur(blur(morph(filled, mw, mh, r, 0), mw, mh, 3), mw, mh, 2) // erode back, soften edge
+    // erode a little past the closing radius so the paper stays inside the ink outline
+    inside = blur(blur(morph(filled, mw, mh, r + 3, 0), mw, mh, 2), mw, mh, 1) // erode back, soften edge
   }
 
   // 6. Compose RGBA: ink over (optional) paper fill.
@@ -118,6 +121,43 @@ for (const file of files) {
   }
 
   await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9 }).toFile(path.join(outDir, `${id}.png`))
+  // 7. Depth map (nearness, 1 = closest), from simple cues weighted per drawing:
+  //    bulge   - distance from the silhouette edge: the middle of a shape sits forward
+  //    tilt    - lower in the picture is nearer, as on a ground plane
+  //    density - areas of heavy ink sit forward (negative: light areas forward)
+  //    Saved small; the engine splits the drawing into layers from it.
+  const w8 = { bulge: 0.6, tilt: 0.5, density: 0.4, ...(cfg.depth ?? {}) }
+  const dmask = new Uint8Array(mw * mh)
+  const dens = new Float32Array(mw * mh)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = ((y / S) | 0) * mw + ((x / S) | 0)
+    const a = alpha[y * W + x]
+    dens[k] += a / (S * S)
+    if (inside ? inside[k] > 0.5 : a > 0.3) dmask[k] = 1
+  }
+  if (!inside) { const g = morph(dmask, mw, mh, 6, 1); dmask.set(g) }
+  const dist = distanceTransform(dmask, mw, mh)
+  let dmax = 0
+  for (const v of dist) if (v > dmax) dmax = v
+  const densB = blur(blur(dens, mw, mh, 12), mw, mh, 12)
+  let dnMax = 0
+  for (const v of densB) if (v > dnMax) dnMax = v
+  const near = new Float32Array(mw * mh)
+  let lo = Infinity, hi = -Infinity
+  for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+    const k = y * mw + x
+    if (!dmask[k]) continue
+    const v = w8.bulge * Math.sqrt(dist[k] / dmax) + w8.tilt * (y / mh) + w8.density * (densB[k] / dnMax)
+    near[k] = v
+    if (v < lo) lo = v
+    if (v > hi) hi = v
+  }
+  for (let k = 0; k < near.length; k++) near[k] = dmask[k] ? (near[k] - lo) / (hi - lo) : 0
+  const nearS = blur(blur(near, mw, mh, 6), mw, mh, 6)
+  const depthPng = Buffer.alloc(mw * mh)
+  for (let k = 0; k < near.length; k++) depthPng[k] = Math.round(Math.min(1, Math.max(0, nearS[k])) * 255)
+  await sharp(depthPng, { raw: { width: mw, height: mh, channels: 1 } }).png().toFile(path.join(outDir, `${id}.depth.png`))
+
   const meta = {
     id, width: W, height: H, aspect: W / H,
     // ink bounds as fractions of the image, top-left origin
@@ -200,4 +240,23 @@ function removeSmall(mask, w, h, minArea) {
     }
     if (comp.length < minArea) for (const k of comp) mask[k] = 0
   }
+}
+
+// Two-pass chamfer distance (in mask pixels) from the outside of a binary mask.
+function distanceTransform(mask, w, h) {
+  const d = new Float32Array(w * h)
+  const INF = 1e9
+  for (let i = 0; i < d.length; i++) d[i] = mask[i] ? INF : 0
+  const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : d[y * w + x])
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x
+    if (!d[i]) continue
+    d[i] = Math.min(d[i], at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.414, at(x + 1, y - 1) + 1.414)
+  }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+    const i = y * w + x
+    if (!d[i]) continue
+    d[i] = Math.min(d[i], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.414, at(x - 1, y + 1) + 1.414)
+  }
+  return d
 }

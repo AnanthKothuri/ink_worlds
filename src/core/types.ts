@@ -16,6 +16,10 @@ export interface ArtworkConfig {
   motion?: 'none' | 'bob' | 'breathe'
   /** Lean back (radians) for drawings seen slightly from above. */
   tilt?: number
+  /** How far (world units) the nearest parts of the drawing come forward of its farthest. 0 or unset = flat. */
+  depth?: number
+  /** 0–1: how much faint, far-away line work is pulled back towards ink (default 0.5). */
+  inkBoost?: number
 }
 
 export type PresetName = 'coastal' | 'mountain' | 'jungle'

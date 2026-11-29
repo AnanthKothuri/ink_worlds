@@ -10,6 +10,7 @@ export const blackDragon: WorldConfig = {
     groundLine: 0.93,
     position: [0, 1.6, 0],
     facing: 0,
+    depth: 4,
     motion: 'breathe',
   },
   environment: { preset: 'mountain', seed: 21 },

@@ -3,9 +3,12 @@
   "inkColor": "#14130f",
   "maxHeight": 4096,
   "drawings": {
-    "pirate-ship":  { "erase": [[0.80, 0.875, 0.97, 0.945]], "fill": "silhouette", "closeRadius": 0.012 },
-    "black-dragon": { "erase": [[0.70, 0.81, 0.90, 0.875]], "fill": "silhouette", "closeRadius": 0.008 },
-    "tiger":        { "erase": [[0.80, 0.895, 0.99, 0.965]], "fill": "silhouette", "closeRadius": 0.01 },
+    "pirate-ship":  { "erase": [[0.80, 0.875, 0.97, 0.945]], "fill": "silhouette", "closeRadius": 0.012,
+                      "depth": { "bulge": 0.35, "tilt": 0.8, "density": 0.6 } },
+    "black-dragon": { "erase": [[0.70, 0.81, 0.90, 0.875]], "fill": "silhouette", "closeRadius": 0.008,
+                      "depth": { "bulge": 0.8, "tilt": 0.4, "density": 0.5 } },
+    "tiger":        { "erase": [[0.80, 0.895, 0.99, 0.965]], "fill": "silhouette", "closeRadius": 0.01,
+                      "depth": { "bulge": 1.0, "tilt": 0.15, "density": -0.6 } },
     "flowers":      { "erase": [[0.76, 0.875, 0.93, 0.935]], "fill": "none" }
   }
 }
