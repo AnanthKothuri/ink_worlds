@@ -1,2 +1,13 @@
 html, body, #root { margin: 0; height: 100%; background: #efe8da; overflow: hidden; }
 body { font-family: Georgia, 'Times New Roman', serif; color: #1b1a17; }
+.picker { position: fixed; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 6px; z-index: 2; }
+.picker-title { font-size: 22px; letter-spacing: 0.04em; margin-bottom: 4px; }
+.picker button { display: flex; align-items: center; gap: 10px; background: rgba(239, 232, 218, 0.82); border: 1.5px solid #1b1a17;
+  padding: 4px 10px 4px 4px; font: inherit; color: inherit; cursor: pointer; text-align: left; box-shadow: 2px 2px 0 #1b1a17; }
+.picker button.active { background: #1b1a17; color: #efe8da; }
+.picker button.active img { filter: invert(1); }
+.picker img { width: 34px; height: 50px; object-fit: contain; }
+.picker strong { display: block; font-weight: normal; font-size: 16px; }
+.picker em { font-size: 12px; opacity: 0.75; }
+.hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 14px; opacity: 0.8; z-index: 2;
+  background: rgba(239, 232, 218, 0.7); padding: 4px 10px; }
