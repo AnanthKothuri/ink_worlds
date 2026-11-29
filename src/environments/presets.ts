@@ -56,7 +56,7 @@ export interface ParticleRule {
 }
 
 const coastal: EnvParams = {
-  sky: { top: '#ebe5d8', horizon: '#f4efe4' },
+  sky: { top: '#f6f2ea', horizon: '#f1ece1' },
   fog: { color: '#f1ece1', near: 30, far: 110 },
   sun: { elevation: 38, azimuth: 35, intensity: 2.2 },
   ambient: 1.25,
@@ -79,7 +79,7 @@ const coastal: EnvParams = {
     { kind: 'rock', count: 70, ring: [14, 45], height: [-0.6, 8], scale: [0.25, 0.7], clearFront: 4 },
     { kind: 'grass', count: 260, ring: [24, 55], height: [1.2, 9], maxSlope: 0.5, scale: [0.5, 0.9] },
     { kind: 'pine', count: 22, ring: [38, 70], height: [5, 30], maxSlope: 0.9, scale: [2.5, 4.5], solid: true },
-    { kind: 'cloud', count: 9, ring: [60, 110], scale: [6, 12] },
+    { kind: 'cloud', count: 9, ring: [60, 110], scale: [6, 12], clearFront: 20 },
   ],
   particles: [
     { kind: 'spray', count: 160 },
@@ -88,7 +88,7 @@ const coastal: EnvParams = {
 }
 
 const mountain: EnvParams = {
-  sky: { top: '#ddd6c6', horizon: '#f1ebdf' },
+  sky: { top: '#f5f1e8', horizon: '#ece6d8' },
   fog: { color: '#ece6d8', near: 20, far: 85 },
   sun: { elevation: 30, azimuth: -40, intensity: 2.2 },
   ambient: 1.2,
@@ -99,9 +99,9 @@ const mountain: EnvParams = {
     noise: { amplitude: 1.4, scale: 0.06 },
     color: { low: '#e4dccb', high: '#d6ccb7', rock: '#ada18b' },
     features: [
-      { type: 'mound', at: [0, -1], radius: 7, height: 0, roughness: 0.5 },
-      { type: 'ring', radius: 45, width: 22, height: 26, arc: [70, 180], roughness: 0.7 },
-      { type: 'ring', radius: 85, width: 35, height: 45, arc: [0, 180], roughness: 0.7 },
+      { type: 'mound', at: [0, -4], radius: 9, height: 3.5, roughness: 0.5 },
+      { type: 'ring', radius: 45, width: 22, height: 18, arc: [70, 180], roughness: 0.6 },
+      { type: 'ring', radius: 85, width: 35, height: 24, arc: [50, 180], roughness: 0.45 },
     ],
   },
   water: null,
@@ -110,7 +110,7 @@ const mountain: EnvParams = {
     { kind: 'rock', count: 90, ring: [6, 45], scale: [0.25, 0.8], clearFront: 3 },
     { kind: 'grass', count: 200, ring: [10, 40], maxSlope: 0.4, scale: [0.4, 0.7] },
     { kind: 'pine', count: 30, ring: [26, 70], maxSlope: 0.8, scale: [2.5, 5], solid: true },
-    { kind: 'cloud', count: 12, ring: [40, 110], scale: [6, 14] },
+    { kind: 'cloud', count: 12, ring: [50, 110], scale: [6, 14], clearFront: 25 },
   ],
   particles: [
     { kind: 'dust', count: 220 },
@@ -119,7 +119,7 @@ const mountain: EnvParams = {
 }
 
 const jungle: EnvParams = {
-  sky: { top: '#e2dbcb', horizon: '#efe9dc' },
+  sky: { top: '#f3efe6', horizon: '#e9e3d5' },
   fog: { color: '#e9e3d5', near: 12, far: 55 },
   sun: { elevation: 55, azimuth: 20, intensity: 2.0 },
   ambient: 1.15,

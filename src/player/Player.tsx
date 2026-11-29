@@ -71,11 +71,11 @@ export function Player() {
     const target = new THREE.Vector3(b.x + Math.sin(yaw) * distance, b.y + height, b.z + Math.cos(yaw) * distance)
     const ground = terrain.heightAt(target.x, target.z)
     target.y = Math.max(target.y, ground + 1.2, (world.env.water?.level ?? -99) + 1.2)
-    if (!camPos.current) { camPos.current = target.clone(); look.current.set(b.x - Math.sin(yaw) * 6, b.y + 2.2, b.z - Math.cos(yaw) * 6) }
+    if (!camPos.current) { camPos.current = target.clone(); look.current.set(b.x - Math.sin(yaw) * 6, b.y + (config.camera.lookHeight ?? 2.2), b.z - Math.cos(yaw) * 6) }
     camPos.current.lerp(target, 1 - Math.exp(-dt * 5))
     camera.position.copy(camPos.current)
     // look past the player, slightly up, so the drawing stays in frame
-    const aim = new THREE.Vector3(b.x - Math.sin(yaw) * 6, b.y + 2.2, b.z - Math.cos(yaw) * 6)
+    const aim = new THREE.Vector3(b.x - Math.sin(yaw) * 6, b.y + (config.camera.lookHeight ?? 2.2), b.z - Math.cos(yaw) * 6)
     look.current.lerp(aim, 1 - Math.exp(-dt * 6))
     camera.lookAt(look.current)
   })

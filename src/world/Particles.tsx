@@ -47,10 +47,21 @@ function Drift({ rule }: { rule: ParticleRule }) {
     p.needsUpdate = true
   })
 
+  const dot = useMemo(() => {
+    const c = document.createElement('canvas')
+    c.width = c.height = 32
+    const g = c.getContext('2d')!
+    g.fillStyle = '#fff'
+    g.beginPath()
+    if (rule.kind === 'leaves') g.ellipse(16, 16, 14, 6, 0.6, 0, Math.PI * 2)
+    else g.arc(16, 16, 12, 0, Math.PI * 2)
+    g.fill()
+    return new THREE.CanvasTexture(c)
+  }, [rule.kind])
   const size = rule.kind === 'leaves' ? 0.14 : rule.kind === 'spray' ? 0.07 : 0.05
   return (
     <points ref={ref} geometry={geometry} frustumCulled={false}>
-      <pointsMaterial color="#2a2720" size={size} sizeAttenuation transparent opacity={0.75} depthWrite={false} />
+      <pointsMaterial color="#2a2720" size={size * 1.6} sizeAttenuation alphaMap={dot} alphaTest={0.5} transparent opacity={0.8} depthWrite={false} />
     </points>
   )
 }

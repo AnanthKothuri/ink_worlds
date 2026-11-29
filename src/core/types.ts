@@ -42,6 +42,8 @@ export interface CameraConfig {
   distance: number
   /** Height of the camera above the player. */
   height: number
+  /** How high ahead of the player the camera aims (default 2.2). Raise it for tall drawings. */
+  lookHeight?: number
 }
 
 export interface BoundsConfig {
