@@ -81,7 +81,7 @@ export function World({ config, children }: { config: WorldConfig; children?: Re
       {env.water && <Water />}
       <Scatter />
       <Particles />
-      <ArtworkPlane art={config.artwork} />
+      <ArtworkPlane art={config.artwork} swell={env.water?.swell} />
       {children}
     </WorldContext.Provider>
   )

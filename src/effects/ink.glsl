@@ -50,7 +50,9 @@ float hatch(vec2 p, float angle, float spacing, float width) {
 }
 
 void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
-  float mask = texture2D(maskTex, uv).r;
+  vec4 maskSample = texture2D(maskTex, uv);
+  float mask = maskSample.r;
+  float water = clamp(maskSample.g - maskSample.r, 0.0, 1.0);
   vec2 px = texelSize * lineWeight * pixelRatio;
   vec2 pix = uv * resolution / pixelRatio;
 
@@ -71,11 +73,14 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   float formAngle = atan(g.y, g.x) + 1.5708;
   formAngle = floor(formAngle / 0.45 + 0.5) * 0.45;
   float a0 = mix(0.95, formAngle, length(g) > 1e-6 ? 0.55 : 0.0);
+  // water is hatched in long, nearly level strokes that sway a little, like a drawn sea
+  float sway = (noise(pix * 0.004 + vec2(0.0, time * 0.05)) - 0.5) * 0.35;
+  a0 = mix(a0, 0.04 + sway, water);
   vec2 hp = pix / hatchScale;
   float h = 0.0;
   h = max(h, hatch(hp, a0, 7.0, 1.0) * smoothstep(0.8, 0.7, lum));
   h = max(h, hatch(hp, a0 + 0.3, 4.6, 1.0) * smoothstep(0.6, 0.5, lum));
-  h = max(h, hatch(hp, a0 - 1.45, 5.5, 1.1) * smoothstep(0.44, 0.34, lum));
+  h = max(h, hatch(hp, mix(a0 - 1.45, a0 + 0.12, water), 5.5, 1.1) * smoothstep(0.44, 0.34, lum));
   h = max(h, hatch(hp, a0 + 0.8, 3.4, 1.2) * smoothstep(0.28, 0.18, lum));
   // near-solid blacks built from tight strokes, like the deepest shadows in the drawings
   h = max(h, hatch(hp, a0 - 0.5, 2.3, 1.4) * smoothstep(0.14, 0.07, lum));

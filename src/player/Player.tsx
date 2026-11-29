@@ -6,6 +6,7 @@ import { playerState } from '../core/playerStore'
 import { useControls } from './useControls'
 import { groundY, step, type Body } from './movement'
 import { FRAMES, FRAME_H, FRAME_W, makePlayerSheet } from './sprite'
+import { waveHeight } from '../world/waves'
 
 const HEIGHT = 1.7
 const WIDTH = (HEIGHT * FRAME_W) / FRAME_H
@@ -55,7 +56,8 @@ export function Player() {
     const m = sprite.current!
     const frame = b.swimming ? FRAMES.swim : !b.moving ? FRAMES.idle : Math.floor(b.phase) % 2 ? FRAMES.stepA : FRAMES.stepB
     tex.offset.x = frame / 4
-    const bob = b.swimming ? Math.sin(t * 2.2) * 0.06 : b.moving ? Math.abs(Math.sin(b.phase * Math.PI)) * 0.06 : 0
+    const swell = world.env.water?.swell ?? 0
+    const bob = b.swimming ? waveHeight(b.x, b.z, t, swell, config.artwork.facing) : b.moving ? Math.abs(Math.sin(b.phase * Math.PI)) * 0.06 : 0
     const sink = b.swimming ? -0.85 : 0
     m.position.set(b.x, b.y + sink + HEIGHT / 2 + bob, b.z)
     m.rotation.y = Math.atan2(camera.position.x - b.x, camera.position.z - b.z)

@@ -4,7 +4,7 @@ import { OrbitControls } from '@react-three/drei'
 import { World } from './core/World'
 import { worlds } from './data/worlds'
 import { WorldPicker } from './ui/WorldPicker'
-import { LAYER_ARTWORK } from './core/layers'
+import { LAYER_ARTWORK, LAYER_WATER } from './core/layers'
 import { WorldInk } from './effects/InkPass'
 import { Player } from './player/Player'
 import { DebugCamera, debugCameraFromHash } from './ui/DebugCamera'
@@ -34,7 +34,10 @@ export default function App() {
         shadows
         flat
         camera={{ position: [0, 5, 38], fov: 50, near: 0.1, far: 400 }}
-        onCreated={({ camera }) => camera.layers.enable(LAYER_ARTWORK)}
+        onCreated={({ camera }) => {
+          camera.layers.enable(LAYER_ARTWORK)
+          camera.layers.enable(LAYER_WATER)
+        }}
       >
         <Suspense fallback={null}>
           <World key={config.id} config={config}>

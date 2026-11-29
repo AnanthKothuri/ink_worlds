@@ -18,7 +18,13 @@ export interface EnvParams {
     color: { low: string; high: string; rock: string }
     features: TerrainFeature[]
   }
-  water: null | { level: number; color: string; deep: string }
+  water: null | {
+    level: number
+    color: string
+    deep: string
+    /** Swell height multiplier (about metres at 1). */
+    swell: number
+  }
   scatter: ScatterRule[]
   particles: ParticleRule[]
 }
@@ -58,7 +64,7 @@ export interface ParticleRule {
 const coastal: EnvParams = {
   sky: { top: '#f3eee4', horizon: '#ebe4d6' },
   fog: { color: '#ebe4d6', near: 45, far: 150 },
-  sun: { elevation: 32, azimuth: 55, intensity: 3.0 },
+  sun: { elevation: 26, azimuth: 150, intensity: 3.0 },
   ambient: 0.55,
   terrain: {
     size: 220,
@@ -73,7 +79,7 @@ const coastal: EnvParams = {
       { type: 'ring', radius: 72, width: 30, height: 26, arc: [30, 110], roughness: 0.5 },
     ],
   },
-  water: { level: 0, color: '#ece5d6', deep: '#d9d1bf' },
+  water: { level: 0, color: '#e9e2d3', deep: '#b8ae9a', swell: 0.75 },
   scatter: [
     { kind: 'boulder', count: 26, ring: [18, 40], height: [-1.5, 6], scale: [0.8, 2.2], solid: true, clearFront: 6 },
     { kind: 'rock', count: 70, ring: [14, 45], height: [-0.6, 8], scale: [0.25, 0.7], clearFront: 4 },

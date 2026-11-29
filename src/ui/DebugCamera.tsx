@@ -5,7 +5,7 @@ export function DebugCamera({ cam, look }: { cam: number[]; look: number[] }) {
   useFrame(({ camera }) => {
     camera.position.set(cam[0], cam[1], cam[2])
     camera.lookAt(look[0], look[1], look[2])
-  }, 1)
+  })
   return null
 }
 

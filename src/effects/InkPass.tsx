@@ -4,7 +4,7 @@ import { EffectComposer } from '@react-three/postprocessing'
 import { Effect, EffectAttribute } from 'postprocessing'
 import * as THREE from 'three'
 import fragment from './ink.glsl?raw'
-import { LAYER_ARTWORK, LAYER_SCENE } from '../core/layers'
+import { LAYER_ARTWORK, LAYER_SCENE, LAYER_WATER } from '../core/layers'
 import { useWorld } from '../core/World'
 
 export interface InkOptions {
@@ -89,8 +89,21 @@ export function InkPass(options: InkOptions) {
     camera.layers.set(LAYER_SCENE)
     scene.overrideMaterial = black
     gl.render(scene, camera)
-    // 2. the drawing's alpha, depth-tested against the rest
+    // 1b. water, with its real (wave-displaced) depth, tagged green
     scene.overrideMaterial = null
+    camera.layers.set(LAYER_WATER)
+    const waterMats: THREE.ShaderMaterial[] = []
+    scene.traverse((obj) => {
+      const m = obj as THREE.Mesh
+      if (m.isMesh && m.userData.water) {
+        const mat = m.material as THREE.ShaderMaterial
+        if (mat.uniforms?.maskMode && !waterMats.includes(mat)) { mat.uniforms.maskMode.value = 1; waterMats.push(mat) }
+      }
+    })
+    gl.autoClear = false
+    gl.render(scene, camera)
+    waterMats.forEach((mat) => (mat.uniforms.maskMode.value = 0))
+    // 2. the drawing's alpha, depth-tested against the rest
     camera.layers.set(LAYER_ARTWORK)
     const swapped: [THREE.Mesh, THREE.Material | THREE.Material[]][] = []
     scene.traverse((obj) => {

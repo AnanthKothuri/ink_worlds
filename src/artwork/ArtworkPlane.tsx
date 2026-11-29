@@ -3,6 +3,7 @@ import { useFrame, useLoader } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { ArtworkConfig } from '../core/types'
 import { LAYER_ARTWORK } from '../core/layers'
+import { waveHeight } from '../world/waves'
 
 interface ReliefUniforms {
   depthMap: { value: THREE.Texture }
@@ -45,7 +46,7 @@ function reliefShader(u: ReliefUniforms) {
  * be seen from behind, and it writes no depth, so the ink pass draws no outline
  * round its rectangle.
  */
-export function ArtworkPlane({ art }: { art: ArtworkConfig }) {
+export function ArtworkPlane({ art, swell }: { art: ArtworkConfig; swell?: number }) {
   const [tex, depthTex] = useLoader(THREE.TextureLoader, [art.src, art.src.replace(/\.png$/, '.depth.png')])
   const group = useRef<THREE.Group>(null)
   const depth = art.depth ?? 0
@@ -90,7 +91,21 @@ export function ArtworkPlane({ art }: { art: ArtworkConfig }) {
     if (!g) return
     const t = clock.elapsedTime
     const tilt = art.tilt ?? 0
-    if (art.motion === 'bob') {
+    if (art.motion === 'bob' && swell) {
+      // ride the same swell as the water: heave from the height under the hull,
+      // roll and pitch from the slope across and along it, eased for some inertia
+      const [x, , z] = art.position
+      const c = Math.cos(art.facing), sn = Math.sin(art.facing)
+      const hw = width * 0.25
+      const h = (dx: number, dz: number) => waveHeight(x + dx * c + dz * sn, z - dx * sn + dz * c, t, swell, art.facing)
+      const heave = (h(0, 0) + h(-hw, 0) + h(hw, 0) + h(0, 2) + h(0, -2)) / 5
+      const roll = Math.atan2(h(hw, 0) - h(-hw, 0), hw * 2) * 0.6
+      const pitch = Math.atan2(h(0, 2) - h(0, -2), 4) * 0.5
+      const k = 0.06
+      g.position.y += (art.position[1] + heave * 0.8 - g.position.y) * k
+      g.rotation.z += (-roll - g.rotation.z) * k
+      g.rotation.x += (-tilt + pitch - g.rotation.x) * k
+    } else if (art.motion === 'bob') {
       g.position.y = art.position[1] + Math.sin(t * 0.8) * 0.12
       g.rotation.z = Math.sin(t * 0.55) * 0.018
       g.rotation.x = -tilt + Math.sin(t * 0.43) * 0.012
