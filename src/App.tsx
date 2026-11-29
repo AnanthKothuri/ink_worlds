@@ -5,30 +5,42 @@ import { World } from './core/World'
 import { worlds } from './data/worlds'
 import { WorldPicker } from './ui/WorldPicker'
 import { LAYER_ARTWORK } from './core/layers'
+import { WorldInk } from './effects/InkPass'
 
-const fromHash = () => worlds.find((w) => w.id === location.hash.slice(1))?.id ?? worlds[0].id
+const fromHash = () => worlds.find((w) => w.id === location.hash.slice(1).split('?')[0])?.id ?? worlds[0].id
 
 export default function App() {
   const [id, setId] = useState(fromHash)
+  const [ink, setInk] = useState(!location.hash.includes('noink'))
   useEffect(() => {
     const onHash = () => setId(fromHash())
+    const onKey = (e: KeyboardEvent) => e.code === 'KeyI' && setInk((v) => !v)
     addEventListener('hashchange', onHash)
-    return () => removeEventListener('hashchange', onHash)
+    addEventListener('keydown', onKey)
+    return () => {
+      removeEventListener('hashchange', onHash)
+      removeEventListener('keydown', onKey)
+    }
   }, [])
   const config = worlds.find((w) => w.id === id)!
 
   return (
     <>
-      <Canvas shadows flat
+      <Canvas
+        shadows
+        flat
         camera={{ position: [0, 5, 38], fov: 50, near: 0.1, far: 400 }}
         onCreated={({ camera }) => camera.layers.enable(LAYER_ARTWORK)}
       >
         <Suspense fallback={null}>
-          <World key={config.id} config={config} />
+          <World key={config.id} config={config}>
+            {ink && <WorldInk />}
+          </World>
         </Suspense>
         <OrbitControls target={[0, 6, 0]} />
       </Canvas>
       <WorldPicker worlds={worlds} current={id} onPick={(next) => (location.hash = next)} />
+      <div className="hint">Press I to toggle the ink effect</div>
     </>
   )
 }

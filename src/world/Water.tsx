@@ -71,7 +71,7 @@ export function Water() {
           float rows = p.y * 0.55 + warp + sin(p.x * 0.12 + time * 0.4) * 0.35;
           float dash = smoothstep(0.45, 0.6, noise(vec2(p.x * 0.35 - time * 0.2, floor(rows) * 7.3)));
           float stroke = band(rows, 0.07) * dash;
-          col = mix(col, ink, stroke * 0.55 * smoothstep(0.3, 2.0, depth));
+          col = mix(col, ink, stroke * 0.8 * smoothstep(0.3, 2.0, depth));
 
           // shore foam: rings following the depth contours, pulsing in
           float shore = 1.0 - smoothstep(0.0, 1.6, depth);

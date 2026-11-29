@@ -59,7 +59,7 @@ const coastal: EnvParams = {
   sky: { top: '#ebe5d8', horizon: '#f4efe4' },
   fog: { color: '#f1ece1', near: 30, far: 110 },
   sun: { elevation: 38, azimuth: 35, intensity: 2.2 },
-  ambient: 0.9,
+  ambient: 1.25,
   terrain: {
     size: 220,
     resolution: 256,
@@ -73,7 +73,7 @@ const coastal: EnvParams = {
       { type: 'ring', radius: 72, width: 30, height: 26, arc: [30, 110], roughness: 0.5 },
     ],
   },
-  water: { level: 0, color: '#d9d2c2', deep: '#a99f8c' },
+  water: { level: 0, color: '#e2dccd', deep: '#b9b09e' },
   scatter: [
     { kind: 'boulder', count: 26, ring: [18, 40], height: [-1.5, 6], scale: [0.8, 2.2], solid: true, clearFront: 6 },
     { kind: 'rock', count: 70, ring: [14, 45], height: [-0.6, 8], scale: [0.25, 0.7], clearFront: 4 },
@@ -91,7 +91,7 @@ const mountain: EnvParams = {
   sky: { top: '#ddd6c6', horizon: '#f1ebdf' },
   fog: { color: '#ece6d8', near: 20, far: 85 },
   sun: { elevation: 30, azimuth: -40, intensity: 2.2 },
-  ambient: 0.85,
+  ambient: 1.2,
   terrain: {
     size: 220,
     resolution: 256,
@@ -122,7 +122,7 @@ const jungle: EnvParams = {
   sky: { top: '#e2dbcb', horizon: '#efe9dc' },
   fog: { color: '#e9e3d5', near: 12, far: 55 },
   sun: { elevation: 55, azimuth: 20, intensity: 2.0 },
-  ambient: 0.8,
+  ambient: 1.15,
   terrain: {
     size: 160,
     resolution: 200,
