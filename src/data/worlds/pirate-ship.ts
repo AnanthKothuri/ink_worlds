@@ -7,7 +7,7 @@ export const pirateShip: WorldConfig = {
   artwork: {
     src: '/artwork/pirate-ship.png',
     height: 20,
-    groundLine: 0.86,
+    groundLine: 0.9,
     position: [0, 0, 0],
     facing: 0,
     motion: 'bob',

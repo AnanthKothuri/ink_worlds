@@ -6,6 +6,7 @@ import { worlds } from './data/worlds'
 import { WorldPicker } from './ui/WorldPicker'
 import { LAYER_ARTWORK } from './core/layers'
 import { WorldInk } from './effects/InkPass'
+import { Player } from './player/Player'
 
 const fromHash = () => worlds.find((w) => w.id === location.hash.slice(1).split('?')[0])?.id ?? worlds[0].id
 
@@ -23,6 +24,7 @@ export default function App() {
     }
   }, [])
   const config = worlds.find((w) => w.id === id)!
+  const orbit = location.hash.includes('orbit') // debug: free camera, no player
 
   return (
     <>
@@ -35,12 +37,13 @@ export default function App() {
         <Suspense fallback={null}>
           <World key={config.id} config={config}>
             {ink && <WorldInk />}
+            {!orbit && <Player />}
           </World>
         </Suspense>
-        <OrbitControls target={[0, 6, 0]} />
+        {orbit && <OrbitControls target={[0, 6, 0]} />}
       </Canvas>
       <WorldPicker worlds={worlds} current={id} onPick={(next) => (location.hash = next)} />
-      <div className="hint">Press I to toggle the ink effect</div>
+      <div className="hint">WASD or arrows to move · Shift to run · drag or Q/E to turn · I toggles ink</div>
     </>
   )
 }

@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useWorld } from '../core/World'
+import { playerState } from '../core/playerStore'
 
 /**
  * Ink-style water: tone darkens with depth, drawn wave strokes drift across it,
@@ -36,6 +37,7 @@ export function Water() {
         depthTex: { value: depthTex },
         size: { value: size },
         art: { value: new THREE.Vector4(ax, az, config.artwork.facing, artWidth * 0.32) },
+        player: { value: new THREE.Vector4() },
         fogColor: { value: new THREE.Color(env.fog.color) },
         fogRange: { value: new THREE.Vector2(env.fog.near, env.fog.far) },
       },
@@ -50,7 +52,7 @@ export function Water() {
         }`,
       fragmentShader: /* glsl */ `
         uniform float time; uniform vec3 shallow, deep, ink, foam, fogColor; uniform vec2 fogRange;
-        uniform sampler2D depthTex; uniform float size; uniform vec4 art;
+        uniform sampler2D depthTex; uniform float size; uniform vec4 art; uniform vec4 player;
         varying vec3 vWorld; varying float vViewZ;
 
         float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -87,6 +89,11 @@ export function Water() {
           col = mix(col, ink, hullFoam * 0.6);
           col = mix(col, foam, (1.0 - smoothstep(0.2, 0.9, hull)) * 0.8);
 
+          // ripples around a swimming player
+          float pd = length(p - player.xy);
+          float ripple = band(pd * 1.6 - time * (1.0 + player.w), 0.12) * (1.0 - smoothstep(0.4, 2.6, pd)) * player.z;
+          col = mix(col, ink, ripple * 0.7);
+
           float fog = smoothstep(fogRange.x, fogRange.y, vViewZ);
           gl_FragColor = vec4(mix(col, fogColor, fog), 1.0);
           #include <colorspace_fragment>
@@ -96,6 +103,8 @@ export function Water() {
 
   useFrame(({ clock }) => {
     material.uniforms.time.value = clock.elapsedTime
+    const p = playerState.position
+    material.uniforms.player.value.set(p.x, p.z, playerState.swimming ? 1 : 0, playerState.moving ? 1.5 : 0)
   })
 
   return (
