@@ -19,8 +19,8 @@ const crispInk = (shader: THREE.WebGLProgramParametersWithUniforms) => {
     '#include <map_fragment>',
     `#include <map_fragment>
      float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-     float k = smoothstep(0.25, 0.85, lum);
-     diffuseColor.rgb = mix(diffuseColor.rgb * 0.35, diffuseColor.rgb, k);
+     float k = smoothstep(0.35, 0.9, lum);
+     diffuseColor.rgb = mix(diffuseColor.rgb * 0.2, diffuseColor.rgb, k * k);
      diffuseColor.a = smoothstep(0.0, 0.55, diffuseColor.a);`,
   )
 }

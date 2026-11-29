@@ -56,10 +56,10 @@ export interface ParticleRule {
 }
 
 const coastal: EnvParams = {
-  sky: { top: '#f6f2ea', horizon: '#f1ece1' },
-  fog: { color: '#f1ece1', near: 30, far: 110 },
-  sun: { elevation: 38, azimuth: 35, intensity: 2.2 },
-  ambient: 1.25,
+  sky: { top: '#f3eee4', horizon: '#ebe4d6' },
+  fog: { color: '#ebe4d6', near: 45, far: 150 },
+  sun: { elevation: 32, azimuth: 55, intensity: 3.0 },
+  ambient: 0.55,
   terrain: {
     size: 220,
     resolution: 256,
@@ -73,7 +73,7 @@ const coastal: EnvParams = {
       { type: 'ring', radius: 72, width: 30, height: 26, arc: [30, 110], roughness: 0.5 },
     ],
   },
-  water: { level: 0, color: '#e2dccd', deep: '#b9b09e' },
+  water: { level: 0, color: '#ece5d6', deep: '#d9d1bf' },
   scatter: [
     { kind: 'boulder', count: 26, ring: [18, 40], height: [-1.5, 6], scale: [0.8, 2.2], solid: true, clearFront: 6 },
     { kind: 'rock', count: 70, ring: [14, 45], height: [-0.6, 8], scale: [0.25, 0.7], clearFront: 4 },
@@ -89,9 +89,9 @@ const coastal: EnvParams = {
 
 const mountain: EnvParams = {
   sky: { top: '#f5f1e8', horizon: '#ece6d8' },
-  fog: { color: '#ece6d8', near: 20, far: 85 },
-  sun: { elevation: 30, azimuth: -40, intensity: 2.2 },
-  ambient: 1.2,
+  fog: { color: '#e9e2d3', near: 35, far: 120 },
+  sun: { elevation: 30, azimuth: -50, intensity: 3.0 },
+  ambient: 0.55,
   terrain: {
     size: 220,
     resolution: 256,
@@ -120,9 +120,9 @@ const mountain: EnvParams = {
 
 const jungle: EnvParams = {
   sky: { top: '#f3efe6', horizon: '#e9e3d5' },
-  fog: { color: '#e9e3d5', near: 12, far: 55 },
-  sun: { elevation: 55, azimuth: 20, intensity: 2.0 },
-  ambient: 1.15,
+  fog: { color: '#e6dfd0', near: 18, far: 70 },
+  sun: { elevation: 45, azimuth: 35, intensity: 2.8 },
+  ambient: 0.5,
   terrain: {
     size: 160,
     resolution: 200,

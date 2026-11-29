@@ -50,9 +50,9 @@ const maskMaterial = (map: THREE.Texture) =>
 export function InkPass(options: InkOptions) {
   const o: Required<InkOptions> = {
     paper: '#f1ebdf',
-    ink: '#1b1a17',
+    ink: '#0e0d0b',
     hatchScale: 1,
-    lineWeight: 1,
+    lineWeight: 1.3,
     fade: [35, 120],
     ...options,
   }
@@ -126,5 +126,6 @@ export function InkPass(options: InkOptions) {
 /** The ink pass, tuned from the current world's environment. */
 export function WorldInk() {
   const { env } = useWorld()
-  return <InkPass paper={env.sky.horizon} fade={[env.fog.near * 1.1, env.fog.far * 1.1]} />
+  // paper matches the fill colour the art script puts inside the drawings
+  return <InkPass paper="#efe8da" fade={[env.fog.near, env.fog.far]} />
 }

@@ -32,7 +32,7 @@ export function Water() {
         time: { value: 0 },
         shallow: { value: new THREE.Color(water.color) },
         deep: { value: new THREE.Color(water.deep) },
-        ink: { value: new THREE.Color('#2a2720') },
+        ink: { value: new THREE.Color('#0e0d0b') },
         foam: { value: new THREE.Color('#f6f1e6') },
         depthTex: { value: depthTex },
         size: { value: size },
@@ -68,12 +68,16 @@ export function Water() {
           float depth = texture2D(depthTex, p / size + 0.5).r * 12.0 - 2.0;
           vec3 col = mix(shallow, deep, smoothstep(0.0, 7.0, depth));
 
-          // drifting wave strokes: broken horizontal dashes
+          // drifting wave strokes: broken horizontal dashes, denser with depth, like the
+          // sea in the drawings (the ink pass leaves bright water to these)
           float warp = noise(p * 0.08 + time * 0.03) * 4.0;
-          float rows = p.y * 0.55 + warp + sin(p.x * 0.12 + time * 0.4) * 0.35;
-          float dash = smoothstep(0.45, 0.6, noise(vec2(p.x * 0.35 - time * 0.2, floor(rows) * 7.3)));
-          float stroke = band(rows, 0.07) * dash;
-          col = mix(col, ink, stroke * 0.8 * smoothstep(0.3, 2.0, depth));
+          float rows = p.y * 1.3 + warp + sin(p.x * 0.12 + time * 0.4) * 0.35;
+          float dash = smoothstep(0.3, 0.5, noise(vec2(p.x * 0.3 - time * 0.2, floor(rows) * 7.3)));
+          float stroke = band(rows, 0.16) * dash;
+          float rows2 = p.y * 2.6 + warp * 1.7 + sin(p.x * 0.2 - time * 0.3) * 0.5;
+          float dash2 = smoothstep(0.45, 0.6, noise(vec2(p.x * 0.5 + time * 0.15, floor(rows2) * 3.1)));
+          stroke = max(stroke, band(rows2, 0.14) * dash2 * smoothstep(1.0, 6.0, depth));
+          col = mix(col, ink, stroke * 0.9 * smoothstep(0.3, 2.0, depth));
 
           // shore foam: rings following the depth contours, pulsing in
           float shore = 1.0 - smoothstep(0.0, 1.6, depth);
